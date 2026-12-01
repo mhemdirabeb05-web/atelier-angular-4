@@ -1,3 +1,4 @@
+
 import { Routes } from '@angular/router';
 
 export const routes: Routes = [
@@ -25,6 +26,11 @@ export const routes: Routes = [
     path: 'products/:id/edit',
     loadComponent: () =>
       import('./features/products/product-form/product-form').then(m => m.ProductFormComponent)
+  },
+  {
+    path: 'categories',
+    loadComponent: () =>
+      import('./features/categories/category-list/category-list').then(m => m.CategoryListComponent)
   },
   {
     path: '**',

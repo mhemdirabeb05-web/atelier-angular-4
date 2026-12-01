@@ -1,9 +1,12 @@
-import { Component, signal, computed, inject, OnInit, effect } from '@angular/core';
+
+import { Component, signal, computed, inject, OnInit } from '@angular/core';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
 import { ProductService } from '../../../core/services/product.service';
 import { Product } from '../../../core/models/product.model';
+import { CategoryService } from '../../../core/services/category.service';
+import { Category } from '../../../core/models/category.model';
 
 @Component({
   selector: 'app-product-form',
@@ -14,6 +17,7 @@ import { Product } from '../../../core/models/product.model';
 })
 export class ProductFormComponent implements OnInit {
   private readonly productService = inject(ProductService);
+  private readonly categoryService = inject(CategoryService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly fb = inject(FormBuilder);
@@ -26,6 +30,10 @@ export class ProductFormComponent implements OnInit {
   toast = signal<{ message: string; type: 'success' | 'error' } | null>(null);
 
   imagePreview = signal<string | null>(null);
+
+  // Liste des catégories récupérées depuis l'API
+  categories = signal<Category[]>([]);
+  categoriesLoading = signal(false);
 
   form = this.fb.group({
     name: ['', [Validators.required, Validators.minLength(2)]],
@@ -42,6 +50,9 @@ export class ProductFormComponent implements OnInit {
   submitLabel = computed(() => this.isEdit() ? 'Enregistrer les modifications' : 'Créer le produit');
 
   ngOnInit() {
+    // Charger les catégories
+    this.loadCategories();
+
     const id = this.route.snapshot.paramMap.get('id');
     if (id) {
       this.isEdit.set(true);
@@ -54,11 +65,28 @@ export class ProductFormComponent implements OnInit {
     });
   }
 
+  loadCategories() {
+    this.categoriesLoading.set(true);
+
+    this.categoryService.getAll().subscribe({
+      next: (res) => {
+        this.categories.set(res.data);
+        this.categoriesLoading.set(false);
+      },
+      error: () => {
+        this.error.set('Impossible de charger les catégories.');
+        this.categoriesLoading.set(false);
+      }
+    });
+  }
+
   loadProduct(id: number) {
     this.loading.set(true);
+
     this.productService.getById(id).subscribe({
       next: (res) => {
         const p = res.data;
+
         this.form.patchValue({
           name: p.name,
           price: p.price,
@@ -69,6 +97,7 @@ export class ProductFormComponent implements OnInit {
           image_url: p.image_url,
           is_active: p.is_active
         });
+
         this.imagePreview.set(p.image_url);
         this.loading.set(false);
       },
@@ -95,7 +124,11 @@ export class ProductFormComponent implements OnInit {
     obs.subscribe({
       next: (res) => {
         this.saving.set(false);
-        const msg = this.isEdit() ? 'Produit mis à jour avec succès' : 'Produit créé avec succès';
+
+        const msg = this.isEdit()
+          ? 'Produit mis à jour avec succès'
+          : 'Produit créé avec succès';
+
         this.showToast(msg, 'success');
         setTimeout(() => this.router.navigate(['/products', res.data.id]), 1200);
       },
@@ -121,7 +154,9 @@ export class ProductFormComponent implements OnInit {
 
   hasError(field: string, error?: string): boolean {
     const ctrl = this.form.get(field);
+
     if (!ctrl || !ctrl.touched || !ctrl.invalid) return false;
+
     return error ? ctrl.hasError(error) : ctrl.invalid;
   }
 

@@ -1,5 +1,6 @@
 const Joi = require('joi');
 
+// Validation for creating a product
 const productSchema = Joi.object({
   category_id: Joi.number().integer().positive().allow(null),
   name: Joi.string().max(150).required(),
@@ -11,13 +12,23 @@ const productSchema = Joi.object({
   is_active: Joi.number().valid(0, 1).default(1),
 });
 
+// Validation for updating a product
 const productUpdateSchema = productSchema.fork(
   ['name', 'price'],
   (field) => field.optional()
 );
 
+// Validation for creating and updating a category
+const categorySchema = Joi.object({
+  name: Joi.string().min(2).max(100).required(),
+});
+
+// General validation middleware
 const validate = (schema) => (req, res, next) => {
-  const { error, value } = schema.validate(req.body, { abortEarly: false });
+  const { error, value } = schema.validate(req.body, {
+    abortEarly: false,
+  });
+
   if (error) {
     return res.status(400).json({
       success: false,
@@ -25,11 +36,14 @@ const validate = (schema) => (req, res, next) => {
       errors: error.details.map((d) => d.message),
     });
   }
+
   req.body = value;
   next();
 };
 
+// Export middlewares
 module.exports = {
   validateCreate: validate(productSchema),
   validateUpdate: validate(productUpdateSchema),
+  validateCategory: validate(categorySchema),
 };

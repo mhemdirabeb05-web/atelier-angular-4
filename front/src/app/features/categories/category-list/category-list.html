@@ -1,0 +1,114 @@
+
+<div class="category-page">
+
+  <div class="page-header">
+    <div>
+      <h1>Gestion des catégories</h1>
+      <p>Ajouter, modifier et supprimer les catégories</p>
+    </div>
+  </div>
+
+  <div class="category-form">
+    <h2>{{ editingId() === null ? 'Ajouter une catégorie' : 'Modifier la catégorie' }}</h2>
+
+    <form (ngSubmit)="saveCategory()">
+      <div class="form-group">
+        <label for="categoryName">Nom de la catégorie</label>
+        <input
+          id="categoryName"
+          type="text"
+          [ngModel]="categoryName()"
+          (ngModelChange)="categoryName.set($event)"
+          name="categoryName"
+          placeholder="Exemple : Informatique"
+          minlength="2"
+          maxlength="100"
+          required
+        />
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn-primary">
+          {{ editingId() === null ? 'Ajouter' : 'Enregistrer' }}
+        </button>
+
+        <button
+          *ngIf="editingId() !== null"
+          type="button"
+          class="btn-secondary"
+          (click)="resetForm()"
+        >
+          Annuler
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <div *ngIf="toast()" class="toast" [class.error]="toast()!.type === 'error'">
+    {{ toast()!.message }}
+  </div>
+
+  <div *ngIf="error()" class="error-message">
+    {{ error() }}
+  </div>
+
+ <div class="category-list">
+  <h2>Liste des catégories</h2>
+
+  <!-- Bonus 3: Recherche en temps réel -->
+  <div class="search-box">
+    <input
+      type="text"
+      placeholder="Rechercher une catégorie..."
+      [ngModel]="searchTerm()"
+      (ngModelChange)="searchTerm.set($event)"
+    />
+  </div>
+
+    <p *ngIf="loading()">Chargement...</p>
+
+    <table *ngIf="!loading() && categories().length > 0">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Nom</th>
+          <th>Nombre de produits</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        <tr *ngFor="let category of filteredCategories()">
+          <td>{{ category.id }}</td>
+          <td>{{ category.name }}</td>
+          <td>{{ category.products_count ?? 0 }}</td>
+
+          <td class="actions">
+            <button
+              type="button"
+              class="btn-edit"
+              (click)="editCategory(category)"
+            >
+              Modifier
+            </button>
+
+            <button
+              type="button"
+              class="btn-delete"
+              (click)="deleteCategory(category)"
+            >
+              Supprimer
+            </button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+
+   <p *ngIf="!loading() && filteredCategories().length === 0">
+  Aucune catégorie trouvée.
+</p>
+  </div>
+
+  <app-confirm-dialog #confirmDialog></app-confirm-dialog>
+
+</div>

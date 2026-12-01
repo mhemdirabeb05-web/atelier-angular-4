@@ -1,3 +1,4 @@
+
 <nav class="navbar">
   <a routerLink="/products" class="navbar-brand">
     <div class="brand-icon">
@@ -34,10 +35,8 @@
 
   @if (!loading()) {
     <div class="form-layout">
-      <!-- Form -->
       <form class="form-card" [formGroup]="form" (ngSubmit)="submit()">
 
-        <!-- Name -->
         <div class="form-group">
           <label class="form-label required">Nom du produit</label>
           <input
@@ -55,7 +54,6 @@
           }
         </div>
 
-        <!-- Price + Stock -->
         <div class="form-row">
           <div class="form-group">
             <label class="form-label required">Prix (€)</label>
@@ -75,6 +73,7 @@
               <span class="form-error">Le prix doit être positif</span>
             }
           </div>
+
           <div class="form-group">
             <label class="form-label">Stock</label>
             <input
@@ -83,7 +82,7 @@
               formControlName="stock"
               placeholder="0"
               min="0"
-              [class.invalid]="hasError('stock')"
+              [class.invalid]="hasError('stock', 'min')"
             />
             @if (hasError('stock', 'min')) {
               <span class="form-error">Le stock doit être positif</span>
@@ -91,17 +90,24 @@
           </div>
         </div>
 
-        <!-- Category ID + SKU -->
+        <!-- Sélection de catégorie -->
         <div class="form-row">
           <div class="form-group">
-            <label class="form-label">ID Catégorie</label>
-            <input
-              type="number"
-              class="form-control"
-              formControlName="category_id"
-              placeholder="Ex: 1"
-            />
+            <label class="form-label">Catégorie</label>
+            <select class="form-control" formControlName="category_id">
+              <option [ngValue]="null">-- Choisir une catégorie --</option>
+              @for (category of categories(); track category.id) {
+                <option [ngValue]="category.id">
+                  {{ category.name }}
+                </option>
+              }
+            </select>
+
+            @if (categoriesLoading()) {
+              <span class="form-error">Chargement des catégories...</span>
+            }
           </div>
+
           <div class="form-group">
             <label class="form-label">SKU</label>
             <input
@@ -113,7 +119,6 @@
           </div>
         </div>
 
-        <!-- Description -->
         <div class="form-group">
           <label class="form-label">Description</label>
           <textarea
@@ -124,7 +129,6 @@
           ></textarea>
         </div>
 
-        <!-- Image URL -->
         <div class="form-group">
           <label class="form-label">URL de l'image</label>
           <input
@@ -135,7 +139,6 @@
           />
         </div>
 
-        <!-- Status Toggle -->
         <div class="form-group toggle-group">
           <label class="form-label">Statut</label>
           <div class="toggle-wrapper" (click)="toggleActive()">
@@ -148,7 +151,6 @@
           </div>
         </div>
 
-        <!-- Submit -->
         <div class="form-actions">
           <button type="button" class="btn-cancel" (click)="cancel()">Annuler</button>
           <button type="submit" class="btn-submit" [disabled]="saving()">
@@ -162,18 +164,22 @@
         </div>
       </form>
 
-      <!-- Preview -->
       <aside class="preview-panel">
         <h3 class="preview-title">Aperçu de l'image</h3>
+
         @if (imagePreview()) {
           <div class="preview-image-wrapper">
-            <img [src]="imagePreview()!" alt="Aperçu" class="preview-image"
-              (error)="imagePreview.set(null)" />
+            <img
+              [src]="imagePreview()!"
+              alt="Aperçu"
+              class="preview-image"
+              (error)="imagePreview.set(null)"
+            />
           </div>
         } @else {
           <div class="preview-placeholder">
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
-              <path fill-rule="evenodd" d="M1.5 6a2.25 2.25 0 012.25-2.25h16.5A2.25 2.25 0 0122.5 6v12a2.25 2.25 0 01-2.25 2.25H3.75A2.25 2.25 0 011.5 18V6zM3 16.06V18c0 .414.336.75.75.75h16.5A.75.75 0 0021 18v-1.94l-2.69-2.689a1.5 1.5 0 00-2.12 0l-.88.879.97.97a.75.75 0 11-1.06 1.06l-5.16-5.159a1.5 1.5 0 00-2.12 0L3 16.061zm10.125-7.81a1.125 1.125 0 112.25 0 1.125 1.125 0 01-2.25 0z" clip-rule="evenodd"/>
+              <path fill-rule="evenodd" d="M1.5 6a2.25 2.25 0 013.75-2.25h16.5A2.25 2.25 0 0122.5 6v12a2.25 2.25 0 01-2.25 2.25H3.75A2.25 2.25 0 011.5 18V6zM3 16.06V18c.414.75.75.75.75h16.5A.75.75 0 0021 18v-1.94l-2.69-2.689a1.5 1.5 0 00-2.12 0l-.88.879.97.97a.75.75 0 11-1.06 1.06l-5.16-5.159a1.5 1.5 0 00-2.12 0L3 16.061zm10.125-7.81a1.125 1.125 0 112.25 0 1.125 1.125 0 01-2.25 0z" clip-rule="evenodd"/>
             </svg>
             <p>Entrez une URL d'image pour voir l'aperçu</p>
           </div>

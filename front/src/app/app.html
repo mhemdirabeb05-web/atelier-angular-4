@@ -1,1 +1,27 @@
-<router-outlet />
+
+<header class="navbar">
+  <div class="navbar-brand">
+    <span>ShopAdmin</span>
+  </div>
+
+  <nav class="navbar-links">
+    <a
+      routerLink="/products"
+      routerLinkActive="active"
+      [routerLinkActiveOptions]="{ exact: true }"
+    >
+      Products
+    </a>
+
+    <a
+      routerLink="/categories"
+      routerLinkActive="active"
+    >
+      Categories
+    </a>
+  </nav>
+</header>
+
+<main class="main-content">
+  <router-outlet />
+</main>
